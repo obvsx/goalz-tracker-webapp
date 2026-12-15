@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Проверка файла</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <header id="app-bar" class="gz-bar" data-page="evaluate"></header>
+  <div class="wrap">
+    <div class="controls">
+      <select id="product" class="num" aria-label="Продукт"></select>
+      <span id="cpo" class="score-label"></span>
+      <span class="controls-right">
+        <label class="score-label" for="year">Год</label>
+        <input id="year" class="num result-input" aria-label="Год" style="width:70px" />
+        <label class="score-label" for="period">Период</label>
+        <select id="period" class="num" aria-label="Период">
+          <option value="1">Q1</option>
+          <option value="2">Q2</option>
+          <option value="3">Q3</option>
+          <option value="4">Q4</option>
+          <option value="0">FY</option>
+        </select>
+      </span>
+    </div>
+    <hr class="masthead-rule" />
+    <div class="scores">
+      <div>
+        <div class="score-label">Взвешенный</div>
+        <div id="weighted" class="score-value" aria-live="polite">—</div>
+      </div>
+      <!-- Two readings of the same key results; mark and figure kept separate so
+           the transitional figures can be removed without unpicking anything. -->
+      <div>
+        <div class="score-label">Светофор по целям</div>
+        <div class="score-value" aria-live="polite">
+          <span id="semaforo-obj-mark" class="sema-mark"></span><span
+                id="semaforo-obj" class="sema-figure">—</span>
+        </div>
+      </div>
+      <div>
+        <div class="score-label">Светофор по KR</div>
+        <div class="score-value" aria-live="polite">
+          <span id="semaforo-kr-mark" class="sema-mark"></span><span
+                id="semaforo-kr" class="sema-figure">—</span>
+        </div>
+      </div>
+      <div id="excluded-note" class="validator" aria-live="polite"></div>
+    </div>
+    <hr class="masthead-rule" />
+
+    <section class="setup-section">
+      <div id="drop" class="dropzone" tabindex="0" role="button"
+           aria-label="Загрузить файл Excel">
+        <div class="dz-title">Перетащите сюда выгрузку <b>.xlsx</b></div>
+        <div class="dz-sub score-label">или нажмите, чтобы выбрать файл · ничего не сохраняется</div>
+      </div>
+      <div id="file-chip" class="file-chip" hidden>
+        <span class="fc-name"></span>
+        <span class="fc-size score-label"></span>
+        <button class="fc-clear" type="button" title="Убрать файл" aria-label="Убрать файл">✕</button>
+      </div>
+      <input id="file" type="file" accept=".xlsx" hidden />
+      <p id="dz-error" class="score-label save-error" hidden></p>
+      <div class="recalc-bar">
+        <button id="recalc" class="num" disabled>Пересчитано</button>
+        <span class="score-label edit-hint">Отметьте KR, которые учитывать, затем пересчитайте</span>
+      </div>
+    </section>
+
+    <section class="setup-section">
+      <table class="metrics eval-table">
+        <thead>
+          <tr>
+            <th class="left goal-col">Цель</th>
+            <th class="left">Метрика</th>
+            <th>План</th>
+            <th>Факт</th>
+            <th>Вес</th>
+            <th title="Столбец «Прогресс КР» из выгрузки">Выполнение</th>
+            <th class="sem-col" title="Учитывать в выполнении цели">Учёт</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="score-label edit-hint">Загрузите файл и выберите период для проверки.</p>
+    </section>
+  </div>
+  <script src="/static/format.js?v=75"></script>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script src="/static/attainment.js?v=75"></script>
+  <script src="/static/evaluate.js?v=75"></script>
+</body>
+</html>

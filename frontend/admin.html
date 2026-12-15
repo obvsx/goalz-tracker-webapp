@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Настройка</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <header id="app-bar" class="gz-bar" data-page="setup"></header>
+  <div class="wrap">
+    <div class="controls">
+      <select id="product" aria-label="Продукт"></select>
+      <span class="controls-right">
+        <label class="score-label" for="year">Год</label>
+        <input id="year" class="num result-input" aria-label="Год" style="width:70px" />
+      </span>
+    </div>
+    <hr class="masthead-rule" />
+    <div class="scores">
+      <span class="score-label edit-hint">Настройка · цели и KR</span>
+    </div>
+    <hr class="masthead-rule" />
+
+    <section class="setup-section">
+      <h2 class="score-label">Цели</h2>
+      <div id="goals" class="goal-list"></div>
+      <button id="add-goal" class="tool-btn tool-btn-sm">+ цель</button>
+    </section>
+
+    <section class="setup-section">
+      <h2 class="score-label">KR · все периоды</h2>
+      <p class="score-label edit-hint">Вес и план на каждый период. Сумма весов в каждом периоде
+        должна быть 100&nbsp;% (строка внизу).</p>
+      <div>
+      <table class="metrics setup-table grid-table">
+        <colgroup>
+          <col class="c-goal" /><col class="c-metric" />
+          <col class="c-w" /><col class="c-w" /><col class="c-w" /><col class="c-w" /><col class="c-w" />
+          <col class="c-t" /><col class="c-t" /><col class="c-t" /><col class="c-t" /><col class="c-t" />
+          <col class="c-t" />
+          <col class="c-act" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="left goal-col" rowspan="2">Цель</th>
+            <th class="left grid-metric" rowspan="2">Метрика</th>
+            <th class="gnum grp-w" colspan="5">Вес,&nbsp;%</th>
+            <th class="gnum grp-t" colspan="5">План</th>
+            <th class="gnum grp-t grp-end" rowspan="2" title="Один бенчмарк на KR, общий для всех периодов">Бенчмарк</th>
+            <th rowspan="2"></th>
+          </tr>
+          <tr>
+            <th class="gnum">Q1</th><th class="gnum">Q2</th><th class="gnum">Q3</th>
+            <th class="gnum">Q4</th><th class="gnum grp-end">Год</th>
+            <th class="gnum tcell">Q1</th><th class="gnum tcell">Q2</th><th class="gnum tcell">Q3</th>
+            <th class="gnum tcell">Q4</th><th class="gnum tcell">Год</th>
+          </tr>
+        </thead>
+        <tbody id="metrics"></tbody>
+        <tfoot>
+          <tr class="sum-row">
+            <td class="left" colspan="2">Σ вес по периодам</td>
+            <td class="gnum sum-cell" data-sum="0"></td>
+            <td class="gnum sum-cell" data-sum="1"></td>
+            <td class="gnum sum-cell" data-sum="2"></td>
+            <td class="gnum sum-cell" data-sum="3"></td>
+            <td class="gnum sum-cell grp-end" data-sum="year"></td>
+            <td colspan="7"></td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+    </section>
+  </div>
+  <script src="/static/format.js?v=75"></script>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script src="/static/admin.js?v=75"></script>
+</body>
+</html>

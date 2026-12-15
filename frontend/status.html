@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Карта продуктов</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <header id="app-bar" class="gz-bar" data-page="portfolio"></header>
+  <div class="wrap wrap-dash">
+    <h1 class="wb-product">Карта продуктов</h1>
+    <p class="pg-note">▸ открывает чек-лист продукта по периодам; каждая отметка, кроме готовой, ведёт на
+      страницу продукта, к строкам, о которых она.</p>
+    <div class="pf-tools">
+      <button type="button" class="pg-link-btn" data-action="expand-all">развернуть все</button>
+      <button type="button" class="pg-link-btn" data-action="collapse-all">свернуть все</button>
+      <label class="pg-ctl"><input type="checkbox" id="gaps-only" data-toggle="gaps-only"> только с пробелами в
+        <span data-period-label></span></label>
+    </div>
+    <div class="gz-list-wrap">
+      <table class="pg-table gz-list">
+        <thead>
+          <tr>
+            <th class="gz-tw" scope="col"></th>
+            <th scope="col">Продукт</th>
+            <th scope="col">CPO</th>
+            <th scope="col">Цели <span data-year-label></span></th>
+            <th scope="col" id="h-results">Результаты <span data-period-label></span></th>
+            <th scope="col">Этап</th>
+            <th scope="col">Чего не хватает</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script>
+    // Карта продуктов, the same list as the kit's (goalz-workbook/pages/portfolio.py): one row per
+    // product for the year and period in the bar, and under it (▸) the product's checklist
+    // (goalz-workbook/pages/readiness_tab.py). Everything picked here — the year and period, the open
+    // checklists (by product name), «только с пробелами» — is kept in the page's one localStorage key.
+    let period = null; // {year, quarter (0 = FY)}
+    const esc = GoalzShell.esc;
+    const ui = GoalzShell.ui("portfolio");
+    const saved = ui.get("period", null);
+    if (saved && saved.year && [0, 1, 2, 3, 4].includes(saved.quarter)) period = { year: saved.year, quarter: saved.quarter };
+
+    const short = (s) => String(s || "").replace(/\b(\d\d\.\d\d)\.\d{4}\b/g, "$1"); // ДД.ММ in the cells
+    const mark = (state, text) => {
+      const m = state === "info" ? "" : (STATE_MARK[state] || STATE_MARK.none);
+      return `<span class="pf-light"><span class="st-mark light-${esc(state)}" aria-hidden="true">${m}</span>` +
+        `${state === "info" ? "" : `<span class="sr-only">${esc(GoalzShell.lightWord(state))}: </span>`}${esc(short(text))}</span>`;
+    };
+    const rowId = (p) => `prod:${p.name}`;
+
+    // The bar: Карта продуктов › <год> ▾ › Q1 … FY (the year and period this list judges).
+    let barYears = [];
+    function renderBar(years) {
+      if (years) barYears = years;
+      const ys = [...new Set([...barYears, period.year])].sort((x, y) => x - y);
+      GoalzShell.bar({
+        page: "portfolio",
+        year: period.year, years: ys,
+        periods: PERIODS, available: PERIODS, active: PERIOD_LABEL(period.quarter),
+        on: { period: (p) => pick(period.year, periodNumber(p)), year: (y) => pick(y, period.quarter) },
+      });
+    }
+
+    function checklistHtml(p) {
+      const head = PERIODS.map((x) => `<th class="left" data-col="${x}" scope="col">${x}</th>`).join("");
+      let body = "", group = null;
+      for (const line of p.checklist) {
+        if (line.group !== group) {
+          group = line.group;
+          body += `<tr class="gz-group"><th class="left" colspan="${PERIODS.length + 1}" scope="rowgroup">${esc(group)}</th></tr>`;
+        }
+        const tds = PERIODS.map((x) => {
+          const c = line.cells[x];
+          const inner = `${c.mark ? `<span class="st-mark" aria-hidden="true">${esc(c.mark)}</span>` : ""}${esc(short(c.text))}`;
+          const word = c.state === "info" ? "сведения" : GoalzShell.lightWord(c.state);
+          return `<td class="cell-${esc(c.state)}" data-col="${x}" aria-label="${esc(`${line.check}, ${x}: ${word}, ${c.text}`)}">` +
+            (c.href ? `<a href="${esc(GOALZ_BASE + c.href)}">${inner}</a>` : inner) + "</td>";
+        }).join("");
+        body += `<tr data-row="${esc(line.row)}"><th class="lbl left" scope="row">${esc(line.check)}</th>${tds}</tr>`;
+      }
+      return `<table class="pg-table pg-check gz-checklist"><thead><tr><th class="left lbl" scope="col">Проверка</th>${head}` +
+        `</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function rowHtml(p) {
+      const open = (ui.get("open", []) || []).includes(rowId(p));
+      const chk = `chk-${p.id}`;
+      const missing = p.missing_href
+        ? `<a href="${esc(GOALZ_BASE + p.missing_href)}">${mark(p.missing_state, p.missing)}</a>`
+        : mark(p.missing_state, p.missing);
+      return `<tr class="gz-list-row${p.has_gap ? "" : " no-gaps"}" data-row-id="${esc(rowId(p))}">` +
+        `<td class="gz-tw"><button type="button" class="gz-tw-btn" aria-expanded="${open}" aria-controls="${chk}" ` +
+        `data-open-id="${esc(rowId(p))}" aria-label="${esc(`Чек-лист: ${p.name} ${period.year}`)}"></button></td>` +
+        `<td class="pf-name">${esc(p.name)}</td><td class="pf-owner">${esc(p.cpo_name)}</td>` +
+        `<td class="gz-goals">${mark(p.goals.state, p.goals.note)}</td>` +
+        `<td class="gz-results">${mark(p.results.state, p.results.note)}</td>` +
+        `<td class="gz-stage">${esc(short(p.stage_label))}</td>` +
+        `<td class="gz-missing"><span class="pf-worst">${missing}</span></td>` +
+        `<td class="gz-open"><a class="pf-open" href="${productUrl(p.id, period.year, { period: period.quarter })}" ` +
+        `data-pid="${p.id}">открыть →</a></td></tr>` +
+        `<tr class="gz-checklist-row" id="${chk}"${open ? "" : " hidden"}><td colspan="8">${checklistHtml(p)}</td></tr>`;
+    }
+
+    function labels() {
+      const label = PERIOD_LABEL(period.quarter);
+      document.querySelectorAll("[data-period-label]").forEach((el) => { el.textContent = label; });
+      document.querySelectorAll("[data-year-label]").forEach((el) => { el.textContent = period.year; });
+      PERIODS.forEach((x) => document.body.classList.toggle(`col-${x}`, x === label)); // the period's column
+    }
+
+    let loadSeq = 0;
+    async function load() {
+      // The page's year judges goals and results alike; without a saved choice the server picks
+      // the B22 year (next year once it has goals) and its last closed quarter.
+      const qs = period ? `?year=${period.year}&quarter=${period.quarter}&goals_year=${period.year}` : "";
+      const seq = ++loadSeq;
+      const data = await fetch(GOALZ_BASE + "/api/status" + qs).then(_json);
+      if (seq !== loadSeq) return; // a later pick is loading: this answer is stale
+      period = { year: data.year, quarter: data.quarter };
+      renderBar(data.years);
+      labels();
+      document.getElementById("rows").innerHTML = data.products.map(rowHtml).join("");
+    }
+
+    // A year or period picked in the bar.
+    function pick(year, quarter) {
+      period = { year, quarter };
+      ui.set("period", period);
+      renderBar();
+      labels();
+      load();
+    }
+
+    function setOpen(btn, open) {
+      btn.setAttribute("aria-expanded", String(open));
+      document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+    }
+    function saveOpen() {
+      // products not listed this year keep their remembered state
+      const btns = [...document.querySelectorAll(".gz-tw-btn")];
+      const listed = new Set(btns.map((b) => b.dataset.openId));
+      const kept = (ui.get("open", []) || []).filter((id) => !listed.has(id));
+      ui.set("open", kept.concat(btns.filter((b) => b.getAttribute("aria-expanded") === "true").map((b) => b.dataset.openId)));
+    }
+
+    document.getElementById("rows").addEventListener("click", (e) => {
+      const btn = e.target.closest(".gz-tw-btn");
+      if (btn) {
+        setOpen(btn, btn.getAttribute("aria-expanded") !== "true");
+        saveOpen();
+        return;
+      }
+      // «открыть →» opens the product page on the period shown here.
+      const a = e.target.closest("a[data-pid]");
+      if (a) goalzState.save({ productId: Number(a.dataset.pid), year: period.year, quarter: period.quarter });
+    });
+    document.querySelector(".pf-tools").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-action]");
+      if (!b) return;
+      const open = b.dataset.action === "expand-all";
+      document.querySelectorAll(".gz-tw-btn").forEach((x) => setOpen(x, open));
+      saveOpen();
+    });
+    const gaps = document.getElementById("gaps-only");
+    gaps.checked = !!ui.get("gapsOnly", false);
+    document.body.classList.toggle("st-gaps-only", gaps.checked);
+    gaps.addEventListener("change", () => {
+      ui.set("gapsOnly", gaps.checked);
+      document.body.classList.toggle("st-gaps-only", gaps.checked);
+    });
+
+    load();
+  </script>
+</body>
+</html>

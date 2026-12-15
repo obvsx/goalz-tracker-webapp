@@ -1,0 +1,63 @@
+/* Static kit pages: Карта продуктов (index.html) and the product page (ЦЕЛИ · РЕЗУЛЬТАТЫ).
+   One sticky bar; table headers stick below it (--bar-h is set by the page script); label columns
+   stick to the left. No inner scroll areas: the page grows and uses the browser's scrollbar.
+   No text under 11px; status is symbol + word, colour only reinforces it. */
+:root { --bar-h: 112px; }
+/* the page starts with its charset line, not a doctype: keep tables on the page's font (quirks mode) */
+table { font-size: inherit; font-family: inherit; color: inherit; line-height: inherit; }
+html, body { min-height: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- sticky bar
+   The bar itself (.gz-bar, .gz-crumb, .gz-drop, .gz-periods, .gz-tabs) and the footer (.gz-foot) are
+   shared with the app: frontend/styles.css, with the legend's layout and the band marks (.pg-band).
+   Kit-only: the link chip. */
+.pg-chip { display: inline-flex; gap: 6px; align-items: baseline; font-size: 12px; padding: 1px 8px;
+  border-radius: 10px; background: var(--accent-weak); color: var(--ink); }
+.pg-chip button { font: inherit; background: none; border: 0; cursor: pointer; color: var(--ink); padding: 0 2px; }
+.pg-main { max-width: 1357px; margin: 0 auto; padding: 16px 40px 40px; }
+.pg-empty { margin: 24px 0; padding: 16px; border: 1px solid var(--line-hair); background: var(--surface); }
+.pg-notice { font-size: 13px; margin: 8px 0; padding: 6px 10px; background: var(--surface);
+  border: 1px solid var(--line-hair); }
+.pg-foot { margin-top: 28px; font-size: 11px; color: var(--ink-muted); }
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- scores */
+/* the masthead is the app's (.scores-header, .scores, .score-value, .validator: frontend/styles.css) */
+.pg-scores { flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------- tables
+   table.pg-table, the checklist (.pg-check, .st-mark, .cell-*) and the Карта rows (.pf-*) are shared
+   with the app: frontend/styles.css. */
+/* .pg-tag is shared: frontend/styles.css */
+.pg-warn { display: block; font-size: 12px; color: var(--ink); margin-top: 2px; }
+.pg-move { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.pg-low { display: block; font-size: 12px; color: var(--ink); margin-top: 2px;
+  background: color-mix(in oklch, var(--sema-orange) 14%, transparent); padding: 0 4px; }
+tr.pg-details > td { background: var(--surface); border-top: 0; text-align: left; font-size: 13px; }
+tr.pg-details p { margin: 4px 0; max-width: 90ch; line-height: 1.45; }
+.pg-empty-row td { text-align: left; color: var(--ink-muted); font-style: italic; }
+
+/* Changes layer: off → no track changes shown */
+body:not(.st-changes) .chg-only { display: none; }
+body.st-changes.st-only-changed tr[data-kind="same"]:not([data-keep]) { display: none; }
+body.st-changes.st-only-changed tr[data-kind="same"] + tr.pg-details { display: none; }
+
+
+
+@media (max-width: 1100px) {
+  .pg-main { padding-left: 16px; padding-right: 16px; }
+}
+/* a phone: a column header narrower than its word («Бенчмарк») breaks inside it, so the page never
+   scrolls sideways (the fixed-layout columns keep their shares) */
+@media (max-width: 600px) {
+  table.pg-table[data-cols] thead th { hyphens: auto; overflow-wrap: anywhere; }
+  table.pg-table[data-cols] td.num, table.pg-table[data-cols] td.num *, table.pg-table[data-cols] td.benchmark-col { white-space: normal; overflow-wrap: anywhere; }
+  /* Карта продуктов: the list's words wrap (and break when a column is narrower than one) */
+  table.gz-list > thead > tr > th, table.gz-list > tbody > tr.gz-list-row > td { padding-left: 4px; padding-right: 4px;
+    hyphens: auto; overflow-wrap: anywhere; }
+  table.gz-list .gz-open { white-space: normal; }
+}

@@ -1,0 +1,79 @@
+/* Track changes, row kinds, the Issues column and the legend footer (spec 2026-12-10 piece 2).
+   Colours are the --chg-* tokens of the shared Goalz-tracker stylesheet, never semaforo colours.
+   Never colour alone: strike lines, arrows, badge words and screen-reader words carry the meaning. */
+.tc, tr.row-new > td, tr.row-removed > td, tr.row-moved-to > td, tr.row-moved-from > td,
+.badge, .iss, .lg-sample { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* inside a cell (del.tc / ins.tc / .tc-arrow / del.tc-moved), the whole-row looks, the NEW / REMOVED badges,
+   the moved icon and the legend's row samples live in the shared stylesheet (frontend/styles.css), so the
+   app's marks (Import review, «изменено в приложении») and these pages look alike. */
+
+/* the sticky label cell of the Goals tab needs an opaque fill: the gradient's first colour (kit only) */
+table.pg-table tr.row-moved-from > td.lbl { background: oklch(0.94 0.004 258); }
+
+/* the Issues column: ⚑ data problems first, then reviewer remarks */
+.iss-problem { background: var(--chg-del-bg); }
+.iss-remark { background: var(--surface); border: 1px solid var(--line-hair); }
+.iss-remark.iss-v-fixed { background: color-mix(in oklch, var(--sema-green) 9%, var(--surface)); }
+.iss-remark.iss-v-partly { background: color-mix(in oklch, var(--sema-orange) 12%, var(--surface)); }
+.iss-remark.iss-v-not_fixed, .iss-remark.iss-v-unchecked, .iss-remark.iss-v-open { background: color-mix(in oklch, var(--sema-red) 8%, var(--surface)); }
+.iss-remark.iss-v-obsolete { color: var(--ink-muted); }
+
+/* changes off (the ЦЕЛИ switch; only pages with a state key have it) shows the final version only
+   (the legend's samples always show the marks: :not(.lg-sample *)) */
+body.pg-shell:not(.st-changes) del.tc:not(.lg-sample *), body.pg-shell:not(.st-changes) .tc-arrow:not(.lg-sample *), body.pg-shell:not(.st-changes) tr.row-removed,
+body.pg-shell:not(.st-changes) tr.row-moved-from, body.pg-shell:not(.st-changes) .mv-icon:not(.lg-sample *), body.pg-shell:not(.st-changes) .badge:not(.lg-sample *) { display: none; }
+body.pg-shell:not(.st-changes) ins.tc:not(.lg-sample *) { background: none; font-weight: inherit; padding: 0; }
+body.pg-shell:not(.st-changes) tr.row-new > td, body.pg-shell:not(.st-changes) tr.row-moved-to > td { background: none; }
+/* the legend footer (its layout — footer.pg-legend, .lg-group, .lg-grid, .lg-item, .lg-sample — is shared: frontend/styles.css) */
+.lg-sample table { border-collapse: collapse; }
+
+/* Issues column on the Goals tab: td.pg-iss is shared (frontend/styles.css) */
+
+/* column widths: a <colgroup> per table; the fixed layout and the widths are shared (frontend/styles.css) */
+/* a value never breaks inside ("100,0 %", "~~40,0 %~~"); a changed value may break between old and new */
+.nw, td.num del.tc-old, td.num ins.tc-up, td.num ins.tc-down, td.num ins.tc-added, td.num .tc-arrow { white-space: nowrap; }
+.tgt-text { display: block; font-family: var(--font-sans); font-size: 12px; text-align: left; overflow-wrap: break-word; hyphens: auto; }
+table.pg-table td.num { white-space: nowrap; }
+table.pg-table td.num .tgt-text { white-space: normal; }
+
+/* long methodology: 3 lines on screen, «показать всё» opens the cell (.clamp, shared: frontend/styles.css) */
+
+/* issues: the ✱ mark and its bubble (.iss-wrap, button.iss, .iss-pop) are shared: frontend/styles.css */
+
+/* ЦЕЛИ runs as wide as РЕЗУЛЬТАТЫ and the app (parity №25); an objective's weight never breaks inside (shared) */
+
+/* every KR row is at least about 2.5 lines of Metric text (14px × 1.45) tall, its content centred, so
+   one-line rows get room around them; a cell's height on a table row acts as a minimum */
+table.pg-table > tbody > tr:not(.pg-details) > td { height: calc(2.5 * 1.45 * 14px); }
+table.pg-table > tbody > tr:not(.pg-details):not(.pg-group) > td { vertical-align: middle; }
+
+/* the compare / plan / facts pages have no sticky bar: their table headers pin to the very top */
+.wb-page { --bar-h: 0px; }
+
+/* header words never split mid-letter ("WEIGH T"); Bench-mark breaks at its soft hyphen */
+table[data-cols] > thead > tr > th { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+
+/* ЦЕЛИ tab (spec 2026-12-14, mockup product-goals-ru-v8b): version picker, summary line, the objective's
+   cell spanning its rows, two-line changed numbers, the methodology (i) pop-up */
+/* the picker's drop-downs and switch are shared (.vp, frontend/styles.css) */
+.pg-pick [data-compare-part][hidden] { display: none; }
+.pg-summary { font-size: 14px; color: var(--ink-muted); margin: 4px 0 12px; }
+.pg-summary b { color: var(--ink); font-family: var(--font-mono); font-weight: 600; }
+/* the objective's cell (td.goal-col) is shared: frontend/styles.css */
+table.gl-table ins.tc .tc-arrow { margin-left: 0; }
+table.gl-table .pg-warn { display: inline; margin: 0 0 0 3px; color: var(--chg-del-ink); cursor: help; }
+table.gl-table .mv-icon { margin-right: 4px; vertical-align: -3px; }
+details.mi { flex: 0 0 auto; }
+details.mi > summary { list-style: none; cursor: pointer; color: var(--accent); font-size: 12px;
+  text-decoration: underline dotted; text-underline-offset: 3px; }
+details.mi > summary::-webkit-details-marker { display: none; }
+details.mi > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+/* the pop-up's content (grid of dt / dd) is shared: frontend/styles.css; here it floats in its cell */
+.mi-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; width: 260px; padding: 8px 12px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 3px;
+  box-shadow: 0 2px 8px oklch(0.24 0.012 258 / 0.12); }
+@media print { details.mi { display: none; } }
+
+/* РЕЗУЛЬТАТЫ tab: the masthead, the objective's cell, the (i) and «Выполнение» are the app's, shared:
+   frontend/styles.css */

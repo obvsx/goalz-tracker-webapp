@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Импорт</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <header id="app-bar" class="gz-bar" data-page="import"></header>
+  <div class="wrap">
+    <div class="controls">
+      <span class="score-label">Импорт: книга целей или выгрузка целей</span>
+      <span class="controls-right">
+        <span id="step-hint" class="score-label"></span>
+      </span>
+    </div>
+    <hr class="masthead-rule" />
+
+    <!-- Step 1: the file, then one row per book found in it -->
+    <section class="setup-section">
+      <div id="drop" class="dropzone" tabindex="0" role="button"
+           aria-label="Загрузить выгрузку, книгу целей или её снимок">
+        <div class="dz-title">Перетащите сюда выгрузку <b>.csv</b> или <b>.xlsx</b>, книгу целей <b>&lt;Продукт&gt;_&lt;Год&gt;.xlsx</b> или её <b>.snapshot.json</b></div>
+        <div class="dz-sub score-label">или нажмите, чтобы выбрать файл · книгу целей читает набор (как <code>goalz.py export --draft</code>); неутверждённые цели загружаются только с отметкой «загрузить черновик»</div>
+      </div>
+      <div id="file-chip" class="file-chip" hidden>
+        <span class="fc-name"></span>
+        <span class="fc-size score-label"></span>
+        <button class="fc-clear" type="button" title="Убрать файл" aria-label="Убрать файл">✕</button>
+      </div>
+      <input id="file" type="file" accept=".csv,.xlsx,.json" hidden />
+      <p id="dz-error" class="score-label save-error" hidden></p>
+    </section>
+
+    <section id="books-section" class="setup-section" hidden>
+      <div class="match-head">
+        <h2 id="match-title" class="match-title"></h2>
+        <p id="match-basis" class="match-basis"></p>
+        <p id="match-plan" class="match-plan"></p>
+      </div>
+      <div class="match-tools">
+        <span class="imp-meta">Для каждой строки предложено решение. Измените любое; ничего не записывается, пока вы не нажмёте «Записать».</span>
+        <span class="match-tools-right">
+          <button id="bulk-reset" class="tool-btn tool-btn-sm" type="button">Вернуть предложенное</button>
+          <button id="bulk-skip" class="tool-btn tool-btn-sm" type="button">Пропустить все</button>
+        </span>
+      </div>
+      <ol id="books" class="match-list" aria-label="Продукты, найденные в файле"></ol>
+      <div class="match-bar">
+        <span id="match-tally" class="match-tally"></span>
+        <button id="to-review" class="tool-btn tool-btn-primary" type="button">Проверить изменения →</button>
+      </div>
+    </section>
+
+    <!-- Step 2: what applying would change -->
+    <section id="review-section" class="setup-section" hidden>
+      <h2 class="match-title">Проверка перед записью</h2>
+      <p class="imp-meta">
+        Пока ничего не записано. Каким станет каждый продукт после импорта — по каждому ключевому результату. Значения, изменённые в приложении, файл перепишет только с вашего согласия: для каждого выберите «оставить из приложения» или «взять из файла».
+      </p>
+      <div id="review"></div>
+      <div class="match-bar">
+        <button id="back-to-books" class="tool-btn" type="button">← К решениям</button>
+        <button id="apply" class="tool-btn tool-btn-primary" type="button">Записать</button>
+      </div>
+    </section>
+
+    <!-- Step 3: what was written -->
+    <section id="result-section" class="setup-section" hidden>
+      <h2 class="match-title">Загружено</h2>
+      <div id="result"></div>
+    </section>
+  </div>
+  <script src="/static/format.js?v=75"></script>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script src="/static/import.js?v=75"></script>
+</body>
+</html>

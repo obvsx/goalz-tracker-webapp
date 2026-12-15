@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Продукт</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <!-- The one sticky bar (shell.js GoalzShell.bar, drawn by dashboard.js):
+       Карта продуктов › <Продукт> ▾ › <год> ▾ › Q1 | Q2 | Q3 | Q4 | FY ……… ЦЕЛИ | РЕЗУЛЬТАТЫ -->
+  <header id="app-bar" class="gz-bar" data-page="product"></header>
+  <div class="wrap wrap-dash">
+    <!-- seen on both tabs: rename the product, set its CPO -->
+    <div class="controls product-ident">
+      <button id="product-rename" class="icon-btn" title="Переименовать продукт" aria-label="Переименовать продукт">✎</button>
+      <span id="product-name-edit" class="editable-name" hidden></span>
+      <span id="cpo" class="score-label editable-name" title="Нажмите, чтобы указать CPO"></span>
+    </div>
+    <!-- A link from Карта продуктов (…&missing=<row>) shows only the rows with that gap; × removes it. -->
+    <p id="missing-chip" class="validator invalid" hidden><span data-chip-text></span>
+      <button type="button" id="missing-chip-close" class="icon-btn" aria-label="Снять отбор" title="Снять отбор">×</button></p>
+    <!-- РЕЗУЛЬТАТЫ: like the report's (goalz-workbook/pages/results.py) plus «Динамика» and the FY
+         quarter-by-quarter view. -->
+    <section id="results-tab" data-tab-panel="results">
+    <p id="version-line" class="pg-ver score-label"></p>
+    <div class="scores-header">
+      <hr class="masthead-rule" />
+      <div class="scores">
+        <div>
+          <div class="score-label">Взвешенный</div>
+          <div class="score-value" aria-live="polite">
+            <span id="weighted-mark" class="sema-mark" aria-hidden="true"></span><span
+                  id="weighted" class="sema-figure">—</span>
+          </div>
+        </div>
+        <div>
+          <div class="score-label">Светофор по целям</div>
+          <div class="score-value" aria-live="polite">
+            <span id="semaforo-obj-mark" class="sema-mark" aria-hidden="true"></span><span
+                  id="semaforo-obj" class="sema-figure">—</span>
+          </div>
+        </div>
+        <div>
+          <div class="score-label">Светофор по KR</div>
+          <div class="score-value" aria-live="polite">
+            <span id="semaforo-kr-mark" class="sema-mark" aria-hidden="true"></span><span
+                  id="semaforo-kr" class="sema-figure">—</span>
+          </div>
+        </div>
+        <div id="grade" hidden>
+          <div class="score-label">Оценка</div>
+          <div id="grade-value" class="score-value">—</div>
+        </div>
+        <div id="validator" class="validator" aria-live="polite"></div>
+      </div>
+      <p id="sema-rule" class="score-label edit-hint"></p>
+      <p id="partial" class="validator invalid" aria-live="polite" hidden></p>
+      <p id="unscored" class="validator invalid" aria-live="polite" hidden></p>
+      <p id="rules-note" class="validator" hidden></p>
+      <hr class="masthead-rule" />
+    </div>
+    <p id="results-empty" class="pg-note score-label" hidden></p>
+    <table id="results-table" class="pg-table rs-table">
+      <thead><tr id="results-head"></tr></thead>
+    </table>
+    <!-- FY only: every metric quarter by quarter (the former timeline page). -->
+    <section id="fy-timeline" class="setup-section" hidden>
+      <h2 class="section-title">Поквартально</h2>
+      <p class="score-label edit-hint">Факт, где он есть; ~план до тех пор.</p>
+      <table class="metrics grid-table timeline-table">
+        <thead>
+          <tr>
+            <th class="left">Метрика</th>
+            <th class="gnum" data-period="0">Q1</th>
+            <th class="gnum" data-period="1">Q2</th>
+            <th class="gnum" data-period="2">Q3</th>
+            <th class="gnum" data-period="3">Q4</th>
+            <th class="gnum grp-end" data-period="year">Год</th>
+            <th class="gnum">Бенчмарк</th>
+          </tr>
+        </thead>
+        <tbody id="tl-rows"></tbody>
+      </table>
+    </section>
+    </section>
+    <!-- ЦЕЛИ: the approved goals the app holds (no version picker), like the report's
+         (goalz-workbook/pages/goals.py); «Замечания» only when a row has one. -->
+    <section id="goals-tab" data-tab-panel="goals" hidden></section>
+  </div>
+  <script src="/static/format.js?v=75"></script>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/sparkline.js?v=75"></script>
+  <script src="/static/attainment.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script src="/static/dashboard.js?v=75"></script>
+</body>
+</html>

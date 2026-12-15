@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Правка значений</title>
+  <link rel="stylesheet" href="/static/styles.css?v=75" />
+</head>
+<body>
+  <header id="app-bar" class="gz-bar" data-page="edit"></header>
+  <div class="wrap wrap-wide">
+    <div class="scores-header">
+      <div class="controls">
+        <span id="cpo" class="score-label"></span>
+      </div>
+      <hr class="masthead-rule" />
+      <div class="scores">
+        <span class="score-label edit-hint">Правка значений · наведите на значение, чтобы изменить его</span>
+        <div id="validator" class="validator"></div>
+      </div>
+      <hr class="masthead-rule" />
+    </div>
+    <div>
+    <table class="metrics editing">
+      <thead>
+        <tr>
+          <th class="left goal-col">Цель</th>
+          <th>Вес</th><th class="left">Метрика</th><th class="left">Методика</th><th>План</th><th>Факт</th>
+          <th>Выполнение</th><th class="year-col">Год</th><th class="benchmark-col">Бенчмарк</th><th class="sem-col" title="Учитывать в светофоре">Свет.</th><th class="sem-col" title="Есть подпоказатели">Подп.</th><th class="sem-col" title="Обратная шкала — выполнение = план ÷ факт">Обр.</th><th class="clamp-col" title="Выполнение не выше этого значения. По умолчанию 1,50.">Потолок</th><th class="clamp-col" title="Ниже этого значения выполнение считается как 0. По умолчанию 0 — без порога.">Порог</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+    <div class="edit-tools">
+      <button id="save-all" class="tool-btn tool-btn-primary">Сохранить</button>
+      <span id="save-status" class="score-label"></span>
+      <button id="add-goal" class="tool-btn">+ цель</button>
+    </div>
+  </div>
+  <script src="/static/format.js?v=75"></script>
+  <script src="/static/api.js?v=75"></script>
+  <script src="/static/shell.js?v=75"></script>
+  <script src="/static/attainment.js?v=75"></script>
+  <script src="/static/editing.js?v=75"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* Goal workbook views: compare (track changes) and facts, on top of the Goalz-tracker styles.
+   Rules (DESIGN.md): no text under 11px; status colours never carry meaning alone and are not
+   used as small text colour; no inner scroll areas; no thick side stripes. */
+.wb-product { font-size: 22px; font-weight: 600; }
+
+/* track changes, row kinds and badges: views/changes.css */
+.wb-q { display: inline-block; min-width: 16px; height: 16px; line-height: 14px; text-align: center; border-radius: 8px;
+  font-size: 11px; color: var(--ink); border: 1px solid var(--line-strong); cursor: help; }
+.wb-noname { color: var(--ink-muted); font-style: italic; }
